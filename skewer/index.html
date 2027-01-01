@@ -1,0 +1,2299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>烧烤串串 · 夜市大排档</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='29' y='6' width='6' height='54' rx='3' fill='%23ECC792' stroke='%234A2B18' stroke-width='3'/%3E%3Crect x='18' y='12' width='28' height='32' rx='10' fill='%23FFD43B' stroke='%234A2B18' stroke-width='3.5'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --ink: #52321C;
+      --ink-deep: #3A200E;
+      --ink-soft: #855A3C;
+      --cream: #FFF6E6;
+      --cream-inner: #F1DEC1;
+      --cream-shadow: #D5B994;
+      --table-bg: #C7A173;
+      --shelf-bg: #A7825A;
+      --wood-top: #B86D48;
+      --wood-mid: #A35B39;
+      --wood-bot: #7E4124;
+      --grill-rim: #6A737B;
+      --grill-well: #373D42;
+      --grill-bar: #282C30;
+      --belt-bg: #45494E;
+      --orange: #F05A28;
+      --red: #DF3228;
+      --green: #38A149;
+      --blue: #228BE6;
+      --gold: #F6B91A;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #96724D;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--table-bg);
+      border-left: 3px solid var(--ink);
+      border-right: 3px solid var(--ink);
+      box-shadow: 0 0 40px rgba(42, 22, 8, 0.45);
+      overflow: hidden;
+    }
+
+    @media (max-width: 480px) {
+      #app { border-left: none; border-right: none; }
+    }
+
+    /* Top HUD Bar */
+    .hud {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 10px 6px;
+      background: var(--shelf-bg);
+      border-bottom: 3px solid var(--ink);
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--cream);
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--ink);
+      box-shadow: 0 2.5px 0 var(--ink);
+      line-height: 1.2;
+      white-space: nowrap;
+      cursor: default;
+    }
+
+    button.pill { cursor: pointer; }
+    button.pill:active { transform: translateY(2px); box-shadow: 0 0.5px 0 var(--ink); }
+
+    .pill.hard { background: #FFE3E3; color: #C92A2A; }
+
+    .pill.timer {
+      min-width: 66px;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill.timer.warn {
+      background: #FFE3E3;
+      color: #C92A2A;
+      animation: timerPulse 0.7s ease-in-out infinite;
+    }
+
+    .pill.timer.frozen {
+      background: #D0EBFF;
+      color: #1864AB;
+      border-color: #1864AB;
+    }
+
+    @keyframes timerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    .hud-icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--cream);
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 2.5px 0 var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .hud-icon-btn:active { transform: translateY(2px); box-shadow: 0 0.5px 0 var(--ink); }
+
+    /* Zone 1: Order Trays (Cream rectangular trays with 3 ghosted skewer silhouettes!) */
+    .order-shelf {
+      flex-shrink: 0;
+      padding: 8px 10px 9px;
+      background: linear-gradient(180deg, #B28D64 0%, #A47E55 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .order-tray {
+      position: relative;
+      flex: 1;
+      max-width: 118px;
+      height: clamp(64px, 9.2vh, 78px);
+      background: var(--cream);
+      border: 3px solid var(--ink);
+      border-radius: 13px;
+      padding: 4px;
+      box-shadow: 0 4px 0 #7E5938;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .order-tray.vip {
+      background: #FFF3BF;
+      border-color: #C93A12;
+      box-shadow: 0 4px 0 #8F280B;
+    }
+
+    .order-tray-inner {
+      flex: 1;
+      background: var(--cream-inner);
+      border: 2px solid #D4B48C;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 2px 3px;
+      overflow: hidden;
+    }
+
+    .order-slot {
+      width: 30%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .order-slot svg {
+      width: 100%;
+      height: 100%;
+      max-height: 58px;
+    }
+
+    .order-slot.ghost svg {
+      opacity: 0.34;
+      filter: saturate(0.65);
+    }
+
+    .order-slot.filled svg {
+      opacity: 1;
+      animation: slotPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes slotPop {
+      0% { transform: scale(0.5); }
+      100% { transform: scale(1); }
+    }
+
+    .vip-tag {
+      position: absolute;
+      top: -9px;
+      right: 4px;
+      z-index: 5;
+      background: #DF3228;
+      color: #FFF8EB;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 0 5px;
+      line-height: 1.3;
+    }
+
+    .vip-bar {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: -3px;
+      height: 5px;
+      background: #6B3C1E;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--ink);
+    }
+
+    .vip-bar-fill {
+      height: 100%;
+      background: #FFD43B;
+      transition: width 0.25s linear;
+    }
+
+    /* Wooden Counter Bar with Round Ceramic Holding Plates */
+    .counter-bar {
+      flex-shrink: 0;
+      position: relative;
+      background: linear-gradient(180deg, var(--wood-top) 0%, var(--wood-mid) 78%, var(--wood-bot) 78%, var(--wood-bot) 100%);
+      border-top: 3px solid var(--ink);
+      border-bottom: 3px solid var(--ink);
+      padding: 6px 8px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .plates-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .plates-row.danger .plate-slot {
+      border-color: #C92A2A;
+      background: #FFE3E3;
+    }
+
+    .plate-slot {
+      position: relative;
+      width: clamp(44px, 11.8vw, 54px);
+      height: clamp(44px, 11.8vw, 54px);
+      border-radius: 50%;
+      background: var(--cream);
+      border: 2.8px solid var(--ink);
+      box-shadow:
+        inset 0 0 0 5px var(--cream),
+        inset 0 0 0 7px #E2C8A5,
+        inset 0 3px 0 6px #EBD5B7,
+        0 3px 0 rgba(58, 32, 14, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .plate-slot.extra {
+      background: #E7F5FF;
+      box-shadow:
+        inset 0 0 0 5px #E7F5FF,
+        inset 0 0 0 7px #A5D8FF,
+        0 3px 0 rgba(24, 100, 171, 0.4);
+    }
+
+    .plate-slot svg {
+      width: 44px;
+      height: 62px;
+      margin-top: -6px;
+      filter:
+        drop-shadow(1.8px 0 0 #FFFDF7)
+        drop-shadow(-1.8px 0 0 #FFFDF7)
+        drop-shadow(0 1.8px 0 #FFFDF7)
+        drop-shadow(0 -1.8px 0 #FFFDF7)
+        drop-shadow(0 3px 2px rgba(58, 32, 14, 0.35));
+    }
+
+    /* Takeout Reserve Lunchbox (appears on right of wooden bar when items stored) */
+    .reserve-box {
+      display: none;
+      align-items: center;
+      gap: 3px;
+      background: #FFF3BF;
+      border: 2.8px solid var(--ink);
+      border-radius: 14px;
+      padding: 3px 5px;
+      box-shadow: 0 3px 0 var(--ink);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .reserve-box.active { display: flex; }
+
+    .reserve-tag {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #E8590C;
+      color: #FFF;
+      border: 1.8px solid var(--ink);
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 0 5px;
+      white-space: nowrap;
+    }
+
+    .reserve-slot {
+      width: 30px;
+      height: 42px;
+      border-radius: 8px;
+      background: #FFFDF7;
+      border: 2px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .reserve-slot svg { width: 26px; height: 38px; }
+
+    /* Zone 2: 3x2 Cast-Iron Grills on Tan Tabletop */
+    .grill-zone {
+      flex: 1;
+      min-height: 0;
+      padding: 10px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 240, 210, 0.16), transparent 65%),
+        var(--table-bg);
+    }
+
+    .grill-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px 8px;
+      width: 100%;
+    }
+
+    .grill-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .grill-pan {
+      position: relative;
+      width: 100%;
+      height: clamp(92px, 15vh, 118px);
+      background: var(--grill-rim);
+      border: 3px solid var(--ink-deep);
+      border-radius: 11px;
+      padding: 5px;
+      box-shadow: 0 6px 0 #3E454B, 0 8px 0 rgba(58, 32, 14, 0.25);
+      display: flex;
+    }
+
+    /* Cute little grill feet */
+    .grill-pan::before,
+    .grill-pan::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      width: 12px;
+      height: 6px;
+      background: #2C3136;
+      border: 2px solid var(--ink-deep);
+      border-top: none;
+      border-radius: 0 0 4px 4px;
+    }
+    .grill-pan::before { left: 10px; }
+    .grill-pan::after { right: 10px; }
+
+    .grill-well {
+      position: relative;
+      flex: 1;
+      border-radius: 6px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          transparent 0px,
+          transparent 13px,
+          rgba(20, 23, 26, 0.55) 13px,
+          rgba(20, 23, 26, 0.55) 16px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 115, 45, 0.12) 0px,
+          rgba(255, 115, 45, 0.12) 3px,
+          transparent 3px,
+          transparent 16px
+        ),
+        var(--grill-well);
+      border: 2px solid #262A2E;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 2px 2px;
+      overflow: hidden;
+    }
+
+    .grill-slot {
+      width: 33.3%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .skewer-item {
+      width: 100%;
+      height: 92%;
+      max-width: 46px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.13s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .skewer-item:active {
+      transform: scale(1.14) translateY(-4px);
+    }
+
+    .skewer-item svg {
+      width: 100%;
+      height: 100%;
+      filter:
+        drop-shadow(1.5px 0 0 #FFFDF7)
+        drop-shadow(-1.5px 0 0 #FFFDF7)
+        drop-shadow(0 1.5px 0 #FFFDF7)
+        drop-shadow(0 -1.5px 0 #FFFDF7)
+        drop-shadow(0 3px 2px rgba(0, 0, 0, 0.35));
+    }
+
+    .skewer-item.pop-in {
+      animation: popIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.55) translateY(14px); opacity: 0.2; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    /* Underneath Layer Preview Card (exact reference style!) */
+    .next-stack-card {
+      position: relative;
+      width: 72%;
+      height: clamp(32px, 4.8vh, 40px);
+      background: #E8D9C5;
+      border: 2.5px solid var(--ink);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 2px 4px;
+      box-shadow: 0 3px 0 #C7B299, 0 5px 0 var(--ink);
+    }
+
+    .next-stack-card.deep {
+      box-shadow:
+        0 3px 0 #E0CEB7,
+        0 5px 0 var(--ink),
+        0 8px 0 #CDB89E,
+        0 10px 0 var(--ink);
+    }
+
+    .next-stack-card.empty {
+      background: #D4BA98;
+      border-color: #8C6A4A;
+      box-shadow: inset 0 2px 0 rgba(58, 32, 14, 0.14);
+    }
+
+    .next-mini {
+      width: 22px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .next-mini svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .stack-count-badge {
+      position: absolute;
+      right: -8px;
+      top: -8px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--cream);
+      border: 2px solid var(--ink);
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Locked Grill Overlay */
+    .grill-lock-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      border-radius: 8px;
+      background: rgba(64, 42, 26, 0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: #FFF8EB;
+      text-align: center;
+    }
+
+    .grill-lock-badge {
+      font-size: 10px;
+      font-weight: 900;
+      background: var(--orange);
+      border: 2px solid #FFF8EB;
+      border-radius: 999px;
+      padding: 1px 7px;
+    }
+
+    /* Zone 3: Conveyor Belt */
+    .belt-zone {
+      flex-shrink: 0;
+      position: relative;
+      height: clamp(68px, 10vh, 80px);
+      background: var(--belt-bg);
+      border-top: 4px solid var(--ink-deep);
+      border-bottom: 4px solid var(--ink-deep);
+      box-shadow: inset 0 4px 0 #5C6168, inset 0 -4px 0 #313438;
+      overflow: hidden;
+    }
+
+    .belt-track {
+      position: absolute;
+      inset: 0;
+      opacity: 0.22;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='60' viewBox='0 0 44 60'%3E%3Cpath d='M28 14 L14 30 L28 46' fill='none' stroke='%23181A1C' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-position: 0 center;
+    }
+
+    .belt-zone.frozen {
+      background: #74C0FC;
+      box-shadow: inset 0 4px 0 #A5D8FF, inset 0 -4px 0 #339AF0;
+    }
+
+    .belt-items-layer {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .belt-skewer {
+      position: absolute;
+      top: 4px;
+      width: 50px;
+      height: calc(100% - 8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      will-change: transform;
+    }
+
+    .belt-skewer svg {
+      width: 44px;
+      height: 100%;
+      filter:
+        drop-shadow(1.5px 0 0 #FFFDF7)
+        drop-shadow(-1.5px 0 0 #FFFDF7)
+        drop-shadow(0 1.5px 0 #FFFDF7)
+        drop-shadow(0 -1.5px 0 #FFFDF7);
+    }
+
+    .belt-badge {
+      position: absolute;
+      left: 8px;
+      top: 4px;
+      z-index: 10;
+      background: var(--cream);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 0 6px;
+      pointer-events: none;
+    }
+
+    .freeze-banner {
+      display: none;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      background: #E7F5FF;
+      color: #1864AB;
+      border: 2.5px solid #1864AB;
+      border-radius: 999px;
+      padding: 2px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      pointer-events: none;
+    }
+
+    .belt-zone.frozen .freeze-banner { display: block; }
+
+    /* Zone 4: Round Cream Circular Booster Buttons (matching reference!) */
+    .booster-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      gap: 6px;
+      padding: 9px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(180deg, #BFA07A 0%, #AD8C65 100%);
+    }
+
+    .booster-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .booster-circle {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 35%, #FFF9EE 0%, #EAD7BE 100%);
+      border: 3px solid var(--ink);
+      box-shadow: 0 4px 0 var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 8px;
+      transition: transform 0.1s;
+    }
+
+    .booster-circle:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .booster-circle.locked {
+      background: #D5C2AA;
+      opacity: 0.85;
+      cursor: not-allowed;
+    }
+
+    .booster-circle.capped {
+      opacity: 0.58;
+    }
+
+    .booster-circle svg {
+      width: 32px;
+      height: 32px;
+    }
+
+    .booster-badge {
+      position: absolute;
+      right: -5px;
+      bottom: -4px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--orange);
+      color: #FFF8EB;
+      border: 2.2px solid var(--ink);
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .booster-badge.diamond { background: var(--blue); }
+    .booster-badge.owned { background: var(--green); }
+    .booster-badge.lock { background: #6D5D53; }
+
+    .booster-cap {
+      position: absolute;
+      left: -5px;
+      top: -4px;
+      background: var(--cream);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 0 4px;
+      line-height: 1.3;
+    }
+
+    .booster-label {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--ink-deep);
+      line-height: 1;
+    }
+
+    /* FX Layer */
+    .fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      overflow: hidden;
+    }
+
+    .fly-skewer {
+      position: absolute;
+      width: 44px;
+      height: 68px;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+
+    .float-text {
+      position: absolute;
+      font-size: 14px;
+      font-weight: 900;
+      color: #FFF8EB;
+      background: var(--orange);
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 11px;
+      box-shadow: 0 3px 0 var(--ink);
+      animation: floatUp 0.85s ease-out forwards;
+      white-space: nowrap;
+    }
+
+    .float-text.good { background: var(--green); }
+    .float-text.diamond { background: var(--blue); }
+    .float-text.warn { background: var(--red); }
+
+    @keyframes floatUp {
+      0% { transform: translate(-50%, 0) scale(0.85); opacity: 1; }
+      70% { transform: translate(-50%, -34px) scale(1.06); opacity: 1; }
+      100% { transform: translate(-50%, -48px) scale(1); opacity: 0; }
+    }
+
+    /* Solid Cartoon Paper Modals (Zero Glassmorphism!) */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 80;
+      background: rgba(45, 24, 10, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--cream);
+      border: 4px solid var(--ink);
+      border-radius: 24px;
+      box-shadow: 0 8px 0 var(--ink);
+      padding: 18px 16px 16px;
+      text-align: center;
+      animation: modalPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes modalPop {
+      0% { transform: scale(0.84); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-title { font-size: 20px; font-weight: 900; margin: 0 0 6px; }
+    .modal-sub { font-size: 13px; font-weight: 700; color: var(--ink-soft); margin: 0 0 12px; line-height: 1.5; }
+    .stars-row { font-size: 32px; letter-spacing: 6px; margin: 6px 0 10px; }
+
+    .reward-box {
+      background: #FFF3BF;
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .btn-stack { display: flex; flex-direction: column; gap: 8px; }
+    .btn-row { display: flex; gap: 8px; }
+
+    .game-btn {
+      flex: 1;
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      color: #FFF8EB;
+      background: var(--orange);
+      box-shadow: 0 4px 0 var(--ink);
+      transition: transform 0.1s;
+    }
+
+    .game-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+    .game-btn.green { background: var(--green); }
+    .game-btn.blue { background: var(--blue); }
+    .game-btn.cream { background: var(--cream-inner); color: var(--ink); }
+    .game-btn:disabled { background: #C4B39D; color: #7A6957; cursor: not-allowed; }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 4px 2px 8px;
+      margin-bottom: 10px;
+    }
+
+    .lvl-cell {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      border: 2.5px solid var(--ink);
+      background: #FFFDF7;
+      box-shadow: 0 2.5px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .lvl-cell.hard-lvl { background: #FFE3E3; color: #C92A2A; }
+    .lvl-cell.current { background: #FFD43B; }
+    .lvl-cell.locked-lvl { background: #DECBB0; color: #8C735B; cursor: not-allowed; box-shadow: none; }
+    .lvl-stars { font-size: 9px; margin-top: 1px; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD -->
+    <div class="hud">
+      <div class="hud-group">
+        <button id="btnLevels" class="pill" title="选择关卡">第 1 关</button>
+        <div id="hudOrders" class="pill">出餐 0/8</div>
+      </div>
+      <div id="hudTimer" class="pill timer">02:30</div>
+      <div class="hud-group">
+        <div id="hudDiamonds" class="pill">💎 60</div>
+        <button id="btnSound" class="hud-icon-btn" title="开关音效">🔊</button>
+      </div>
+    </div>
+
+    <!-- Zone 1: Top Order Trays (3-4 cream trays with ghost silhouettes) -->
+    <div id="orderShelf" class="order-shelf"></div>
+
+    <!-- Wooden Bar + Round Ceramic Holding Plates -->
+    <div class="counter-bar">
+      <div id="platesRow" class="plates-row"></div>
+      <div id="reserveBox" class="reserve-box">
+        <span class="reserve-tag">打包盒</span>
+      </div>
+    </div>
+
+    <!-- Zone 2: 3x2 Cast-Iron Grills + Underneath Mini Preview Cards -->
+    <div class="grill-zone">
+      <div id="grillGrid" class="grill-grid"></div>
+    </div>
+
+    <!-- Zone 3: Conveyor Belt -->
+    <div id="beltZone" class="belt-zone">
+      <div class="belt-track" id="beltTrack"></div>
+      <span id="beltBadge" class="belt-badge">输送带 · 剩余 0</span>
+      <div id="freezeBanner" class="freeze-banner">❄️ 已冻结 15s</div>
+      <div id="beltItemsLayer" class="belt-items-layer"></div>
+    </div>
+
+    <!-- Zone 4: Circular Cream Booster Buttons -->
+    <div id="boosterBar" class="booster-bar"></div>
+
+    <!-- FX & Modals -->
+    <div id="fxLayer" class="fx-layer"></div>
+    <div id="modalBackdrop" class="modal-backdrop">
+      <div id="modalCard" class="modal-card"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. HAND-CRAFTED SVG SKEWERS (12 juicy flat-cel sticker skewers matching ref)
+    // =========================================================================
+    const STROKE = '#4A2B18';
+    const STICK = `
+      <g>
+        <path d="M47 14 L53 14 L53 148 Q50 154 47 148 Z" fill="#ECC792" stroke="${STROKE}" stroke-width="3.6" stroke-linejoin="round"/>
+        <path d="M49 20 L49 144" stroke="#FAE3BA" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+    `;
+
+    const MYSTERY_SVG = `
+      <svg viewBox="14 10 72 142" overflow="visible">
+        ${STICK}
+        <rect x="24" y="22" width="52" height="88" rx="14" fill="#D4A373" stroke="${STROKE}" stroke-width="4.2"/>
+        <path d="M24 38 L76 38" stroke="${STROKE}" stroke-width="3" stroke-dasharray="6 4"/>
+        <text x="50" y="80" text-anchor="middle" font-size="38" font-weight="900" fill="#FFF8EB" stroke="${STROKE}" stroke-width="2">?</text>
+      </svg>
+    `;
+
+    const SKEWER_TYPES = [
+      {
+        id: 'corn',
+        name: '烤玉米',
+        svg: `
+          <svg viewBox="14 10 72 142" overflow="visible">
+            ${STICK}
+            <rect x="27" y="18" width="46" height="102" rx="19" fill="#FFD43B" stroke="${STROKE}" stroke-width="4.2"/>
+            <path d="M60 25 Q68 69 60 112" stroke="#F08C00" stroke-width="6.5" stroke-linecap="round" opacity="0.72"/>
+            <path d="M29 38 Q50 44 71 36 M29 58 Q50 64 71 56 M29 78 Q50 84 71 76 M29 98 Q50 104 71 96" stroke="#D97706" stroke-width="2.6" stroke-linecap="round"/>
+            <!-- Scallion & chili specks like reference -->
+            <rect x="38" y="29" width="7" height="3.2" rx="1.5" fill="#40C057" transform="rotate(-18 38 29)"/>
+            <rect x="53" y="48" width="7" height="3.2" rx="1.5" fill="#40C057" transform="rotate(14 53 48)"/>
+            <rect x="40" y="69" width="7" height="3.2" rx="1.5" fill="#40C057" transform="rotate(-10 40 69)"/>
+            <rect x="52" y="88" width="7" height="3.2" rx="1.5" fill="#40C057" transform="rotate(18 52 88)"/>
+            <circle cx="56" cy="34" r="2.2" fill="#E03131"/>
+            <circle cx="42" cy="52" r="2.2" fill="#E03131"/>
+            <circle cx="58" cy="74" r="2.2" fill="#E03131"/>
+            <circle cx="42" cy="94" r="2.2" fill="#E03131"/>
+            <path d="M35 28 L35 48 M35 66 L35 80" stroke="#FFF9DB" stroke-width="3.4" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'squid',
+        name: '烤鱿鱼',
+        svg: `
+          <svg viewBox="14 10 72 142" overflow="visible">
+            ${STICK}
+            <path d="M50 15 L74 42 Q76 51 67 55 L64 95 Q50 102 36 95 L33 55 Q24 51 26 42 Z" fill="#E84A27" stroke="${STROKE}" stroke-width="4.2" stroke-linejoin="round"/>
+            <path d="M36 52 L64 52 L62 92 Q50 97 38 92 Z" fill="#FF7A3D" opacity="0.7"/>
+            <path d="M37 59 Q50 63 63 59 M37 71 Q50 75 63 71 M38 83 Q50 87 62 83" stroke="#FFF0E0" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M38 95 Q30 108 35 117 M46 97 Q44 109 45 119 M54 97 Q56 109 55 119 M62 95 Q70 108 65 117" fill="none" stroke="${STROKE}" stroke-width="7.2" stroke-linecap="round"/>
+            <path d="M38 95 Q30 108 35 117 M46 97 Q44 109 45 119 M54 97 Q56 109 55 119 M62 95 Q70 108 65 117" fill="none" stroke="#F05A28" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M44 26 L34 39" stroke="#FFD8C2" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'onion',
+        name: '烤洋葱',
+        svg: `
+          <svg viewBox="14 10 72 142" overflow="visible">
+            ${STICK}
+            ${[44, 92].map(cy => `
+              <g>
+                <circle cx="50" cy="${cy}" r="24" fill="#AE68C8" stroke="${STROKE}" stroke-width="4.2"/>
+                <circle cx="50" cy="${cy}" r="18" fill="#F3D9FA" stroke="#8E44AD" stroke-width="2.4"/>
+                <circle cx="50" cy="${cy}" r="12" fill="#E5B8F4" stroke="#8E44AD" stroke-width="2.2"/>
+                <circle cx="50" cy="${cy}" r="5.5" fill="#F8F0FC" stroke="#8E44AD" stroke-width="2"/>
+                <path d="M34 ${cy-10} Q39 ${cy-16} 46 ${cy-16}" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
+              </g>
+            `).join('')}
+          </svg>
+        `
+      },
+      {
+        id: 'eggplant',
+        name: '烤茄子',
+        svg: `
+          <svg viewBox="14 10 72 142" overflow="visible">
+            ${STICK}
+            <rect x="25" y="20" width="50" height="98" rx="25" fill="#8E3BB5" stroke="${STROKE}" stroke-width="4.2"/>
+            <rect x="33" y="28" width="34" height="82" rx="17" fill="#F7D154" stroke="#6C258C" stroke-width="2.6"/>
+            <path d="M36 46 L64 38 M36 64 L64 56 M36 82 L64 74 M36 98 L62 91" stroke="#D98218" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M39 36 L39 54" stroke="#FFF9DB" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'bokchoy',
+        name: '烤青菜',
+        svg: `
+          <svg viewBox="14 10 72 142" overflow="visible">
+            ${STICK}
+            ${[24, 68].map(y => `
+              <g transform="translate(0,${y})">
+                <path d="M50 4 C66 4, 78 14, 74 28 C71 37, 60 39, 50 37 C40 39, 29 37, 26 28 C22 14, 34 4, 50 4 Z" fill="#40C057" stroke="${STROKE}" stroke-width="4.2"/>
+                <path d="M36 22 Q50 12 64 22 Q60 35 50 35 Q40 35 36 22 Z" fill="#D8F5A2" stroke="#2B8A3E" stroke-width="2.4"/>
+                <path d="M50 14 L50 34" stroke="#82C91E" stroke-width="2.4" stroke-linecap="round"/>
+                <circle cx="42" cy="14" r="2" fill="#FFF9DB"/>
+                <circle cx="58" cy="16" r="2" fill="#E03131"/>
+              </g>
+            `).join('')}
+          </svg>
+        `
+      },
+      {
+        id: 'pepperEgg',
+        name: '青椒蛋',
+        svg: `
+          <svg viewBox="14 10 72 142" overflow="visible">
+            ${STICK}
+            <path d="M47 12 Q52 4 56 12" fill="none" stroke="#2B8A3E" stroke-width="5" stroke-linecap="round"/>
+            <path d="M50 16 C70 16, 78 36, 74 72 C71 100, 62 118, 50 118 C38 118, 29 100, 26 72 C22 36, 30 16, 50 16 Z" fill="#37B24D" stroke="${STROKE}" stroke-width="4.2"/>
+            <path d="M50 28 C63 28, 68 44, 65 72 C63 92, 57 106, 50 106 C43 106, 37 92, 35 72 C32 44, 37 28, 50 28 Z" fill="#FFFDF7" stroke="#2B8A3E" stroke-width="2.5"/>
+            <circle cx="50" cy="74" r="14" fill="#FAB005" stroke="#D97706" stroke-width="2.4"/>
+            <path d="M44 68 Q48 64 53 66" stroke="#FFF9DB" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'drumstick',
+        name: '烤鸡腿',
+        svg: `
+          <svg viewBox="14 10 72 142" overflow="visible">
+            ${STICK}
+            <rect x="44" y="96" width="12" height="24" rx="5" fill="#FFF4E0" stroke="${STROKE}" stroke-width="3.6"/>
+            <circle cx="45" cy="118" r="6" fill="#FFF4E0" stroke="${STROKE}" stroke-width="3.2"/>
+            <circle cx="55" cy="118" r="6" fill="#FFF4E0" stroke="${STROKE}" stroke-width="3.2"/>
+            <path d="M50 16 C70 16, 80 34, 74 62 C70 82, 60 98, 50 98 C40 98, 30 82, 26 62 C20 34, 30 16, 50 16 Z" fill="#E8590C" stroke="${STROKE}" stroke-width="4.2"/>
+            <path d="M62 28 Q71 54 61 84" stroke="#B33900" stroke-width="5.5" stroke-linecap="round" opacity="0.65"/>
+            <path d="M36 42 L58 36 M35 58 L61 52 M38 74 L59 68" stroke="#8C2600" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M36 28 Q42 22 49 23" stroke="#FFD8A8" stroke-width="3.4" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'sausage',
+        name: '烤热狗',
+        svg: `
+          <svg viewBox="14 10 72 142" overflow="visible">
+            ${STICK}
+            <rect x="30" y="18" width="40" height="98" rx="20" fill="#E03131" stroke="${STROKE}" stroke-width="4.2"/>
+            <path d="M61 28 Q67 67 61 106" stroke="#A61E1E" stroke-width="6" stroke-linecap="round" opacity="0.65"/>
+            <!-- Zigzag mustard sauce like reference! -->
+            <path d="M36 34 Q50 28 62 36 Q48 44 36 52 Q50 58 62 66 Q48 74 36 82 Q50 88 62 96" fill="none" stroke="#FFD43B" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M38 26 L38 40" stroke="#FFE3E3" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'shrimp',
+        name: '烤大虾',
+        svg: `
+          <svg viewBox="14 10 72 142" overflow="visible">
+            ${STICK}
+            ${[22, 68].map(y => `
+              <g transform="translate(0,${y})">
+                <path d="M62 32 L78 24 Q82 32 76 38 L64 38 Z" fill="#E03131" stroke="${STROKE}" stroke-width="3.8" stroke-linejoin="round"/>
+                <path d="M32 6 C58 2, 74 14, 70 28 C66 39, 48 42, 34 36 C25 32, 23 22, 32 19 C40 16, 48 22, 46 27 C44 30, 38 30, 36 27" fill="#FF6B35" stroke="${STROKE}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M44 7 Q47 13 43 18 M58 11 Q58 19 52 22 M63 23 Q57 27 52 28" stroke="#FFF0E0" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M35 10 Q42 8 48 10" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="32" cy="13" r="2.2" fill="${STROKE}"/>
+              </g>
+            `).join('')}
+          </svg>
+        `
+      },
+      {
+        id: 'tofu',
+        name: '烤豆干',
+        svg: `
+          <svg viewBox="14 10 72 142" overflow="visible">
+            ${STICK}
+            ${[20, 56, 92].map(y => `
+              <g transform="translate(0,${y})">
+                <rect x="26" y="0" width="48" height="30" rx="7" fill="#F5C35B" stroke="${STROKE}" stroke-width="4.2"/>
+                <path d="M30 23 L70 23" stroke="#D18E24" stroke-width="4.5" stroke-linecap="round" opacity="0.7"/>
+                <path d="M36 15 Q43 9 50 15 Q57 21 64 15" fill="none" stroke="#E03131" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M32 6 L44 6" stroke="#FFF9DB" stroke-width="2.6" stroke-linecap="round"/>
+              </g>
+            `).join('')}
+          </svg>
+        `
+      },
+      {
+        id: 'naruto',
+        name: '鱼板串',
+        svg: `
+          <svg viewBox="14 10 72 142" overflow="visible">
+            ${STICK}
+            ${[42, 90].map(cy => `
+              <g>
+                <circle cx="50" cy="${cy}" r="22" fill="#FFF8EB" stroke="${STROKE}" stroke-width="4.2"/>
+                <path d="M50 ${cy} m-2 -2 c3 -5 11 -3 11 3 c0 7 -9 11 -15 7 c-7 -4 -8 -15 -1 -20 c6 -4 14 -3 19 2" fill="none" stroke="#F06595" stroke-width="4.2" stroke-linecap="round"/>
+              </g>
+            `).join('')}
+          </svg>
+        `
+      },
+      {
+        id: 'broccoli',
+        name: '烤西兰花',
+        svg: `
+          <svg viewBox="14 10 72 142" overflow="visible">
+            ${STICK}
+            <path d="M40 72 L60 72 L56 116 L44 116 Z" fill="#94D82D" stroke="${STROKE}" stroke-width="4"/>
+            <circle cx="35" cy="52" r="18" fill="#2F9E44" stroke="${STROKE}" stroke-width="4.2"/>
+            <circle cx="65" cy="52" r="18" fill="#2F9E44" stroke="${STROKE}" stroke-width="4.2"/>
+            <circle cx="50" cy="36" r="20" fill="#40C057" stroke="${STROKE}" stroke-width="4.2"/>
+            <circle cx="50" cy="56" r="16" fill="#51CF66"/>
+            <circle cx="54" cy="46" r="7" fill="#FFD43B" stroke="#E08E00" stroke-width="2"/>
+            <path d="M40 28 Q45 23 52 24" stroke="#D3F9D8" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        `
+      }
+    ];
+
+    const SKEWER_MAP = Object.fromEntries(SKEWER_TYPES.map(s => [s.id, s]));
+
+    // =========================================================================
+    // 2. HAND-DRAWN SVG BOOSTER ICONS (matching reference circular buttons!)
+    // =========================================================================
+    const BOOSTER_ICONS = {
+      shuffle: `
+        <svg viewBox="0 0 48 48">
+          <path d="M26 22 L37 11" stroke="${STROKE}" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M26 22 L37 11" stroke="#E03131" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M12 24 L24 36 L34 26 L22 14 Z" fill="#CED4DA" stroke="${STROKE}" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M17 25 L23 31 M21 21 L27 27" stroke="${STROKE}" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      `,
+      extraSlot: `
+        <svg viewBox="0 0 48 48">
+          <circle cx="22" cy="26" r="15" fill="#FFF8EB" stroke="${STROKE}" stroke-width="3.2"/>
+          <circle cx="22" cy="26" r="9.5" fill="#F1DEC1" stroke="#C9A67D" stroke-width="2"/>
+          <circle cx="35" cy="14" r="9" fill="#38A149" stroke="${STROKE}" stroke-width="2.6"/>
+          <path d="M35 10 L35 18 M31 14 L39 14" stroke="#FFF8EB" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      `,
+      freeze: `
+        <svg viewBox="0 0 48 48">
+          <g stroke="#228BE6" stroke-width="4" stroke-linecap="round">
+            <path d="M24 8 L24 40 M10 16 L38 32 M38 16 L10 32"/>
+          </g>
+          <circle cx="24" cy="24" r="6" fill="#A5D8FF" stroke="${STROKE}" stroke-width="2.6"/>
+        </svg>
+      `,
+      magnet: `
+        <svg viewBox="0 0 48 48">
+          <path d="M14 14 L14 26 C14 33, 34 33, 34 26 L34 14" fill="none" stroke="${STROKE}" stroke-width="11" stroke-linecap="round"/>
+          <path d="M14 14 L14 26 C14 33, 34 33, 34 26 L34 14" fill="none" stroke="#E03131" stroke-width="6.5" stroke-linecap="round"/>
+          <rect x="9.5" y="10" width="9" height="7" rx="2" fill="#E9ECEF" stroke="${STROKE}" stroke-width="2.4"/>
+          <rect x="29.5" y="10" width="9" height="7" rx="2" fill="#E9ECEF" stroke="${STROKE}" stroke-width="2.4"/>
+        </svg>
+      `,
+      reserve: `
+        <svg viewBox="0 0 48 48">
+          <path d="M10 22 L38 22 L35 37 Q24 41 13 37 Z" fill="#C68B59" stroke="${STROKE}" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M12 22 L16 12 Q24 9 32 12 L36 22 Z" fill="#F5DFC0" stroke="${STROKE}" stroke-width="3.2" stroke-linejoin="round"/>
+          <rect x="20" y="21" width="8" height="4" rx="2" fill="#FFF8EB" stroke="${STROKE}" stroke-width="2"/>
+        </svg>
+      `,
+      undo: `
+        <svg viewBox="0 0 48 48">
+          <path d="M19 16 L9 24 L19 32 L19 27 C28 27, 33 30, 36 36 C36 25, 30 20, 19 20 Z" fill="#FFD43B" stroke="${STROKE}" stroke-width="3.2" stroke-linejoin="round"/>
+        </svg>
+      `,
+      lock: `
+        <svg viewBox="0 0 48 48">
+          <path d="M17 22 L17 16 C17 11, 31 11, 31 16 L31 22" fill="none" stroke="${STROKE}" stroke-width="4" stroke-linecap="round"/>
+          <rect x="13" y="21" width="22" height="17" rx="5" fill="#B59B82" stroke="${STROKE}" stroke-width="3.2"/>
+          <circle cx="24" cy="29" r="2.6" fill="${STROKE}"/>
+        </svg>
+      `
+    };
+
+    // =========================================================================
+    // 3. SOUND ENGINE (Web Audio API)
+    // =========================================================================
+    const Sound = (() => {
+      let ctx = null;
+      let enabled = true;
+      function ensure() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+      function tone(freq, dur, type = 'sine', vol = 0.12, delay = 0, slideTo = null) {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+      function sizzle(dur = 0.22, vol = 0.07) {
+        const c = ensure();
+        if (!c) return;
+        const buf = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const src = c.createBufferSource();
+        src.buffer = buf;
+        const flt = c.createBiquadFilter();
+        flt.type = 'highpass';
+        flt.frequency.value = 2600;
+        const g = c.createGain();
+        g.gain.setValueAtTime(vol, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+        src.connect(flt); flt.connect(g); g.connect(c.destination);
+        src.start();
+      }
+      return {
+        get enabled() { return enabled; },
+        set enabled(v) { enabled = v; },
+        tap() { tone(520, 0.08, 'triangle', 0.14, 0, 720); },
+        slot() { tone(360, 0.07, 'sine', 0.11, 0, 300); },
+        match() {
+          sizzle(0.24, 0.08);
+          tone(523.25, 0.12, 'triangle', 0.14, 0);
+          tone(659.25, 0.12, 'triangle', 0.14, 0.07);
+          tone(783.99, 0.2, 'triangle', 0.16, 0.14);
+        },
+        flip() { tone(280, 0.09, 'sine', 0.08, 0, 420); },
+        booster() {
+          tone(440, 0.1, 'triangle', 0.13, 0, 660);
+          tone(660, 0.16, 'triangle', 0.13, 0.08, 880);
+        },
+        unlock() { tone(420, 0.1, 'triangle', 0.1, 0); tone(640, 0.14, 'triangle', 0.12, 0.08); },
+        warn() { tone(880, 0.06, 'sine', 0.06); },
+        win() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.24, 'triangle', 0.15, i * 0.09)); },
+        fail() { tone(330, 0.18, 'sawtooth', 0.08, 0, 260); tone(250, 0.28, 'sawtooth', 0.08, 0.16, 170); }
+      };
+    })();
+
+    // =========================================================================
+    // 4. BOOSTERS & SAVE DATA
+    // =========================================================================
+    const BOOSTERS = [
+      { id: 'shuffle', name: '翻烤盘', unlock: 3, cost: 20, desc: '把所有已解锁烤盘上的烤串重新洗牌，把压在底下的翻上来！' },
+      { id: 'extraSlot', name: '加圆盘', unlock: 5, cost: 30, desc: '本关暂存圆盘 +1（最多扩充到 7 个），大幅缓解卡盘！' },
+      { id: 'freeze', name: '冻结', unlock: 8, cost: 25, desc: '把倒计时和底部输送带同时冻住 15 秒！' },
+      { id: 'magnet', name: '磁铁', unlock: 12, cost: 40, desc: '自动吸齐 3 串，直接完成当前 1 盘订单！' },
+      { id: 'reserve', name: '打包盒', unlock: 15, cost: 35, desc: '把暂存圆盘里堵路的 3 串临时收进打包盒腾空位（之后可随时取用）！' }
+    ];
+
+    const SAVE_KEY = 'bbq_skewer_sort_v2';
+    const DEFAULT_SAVE = {
+      unlockedLevel: 1,
+      diamonds: 60,
+      stars: {},
+      stock: { shuffle: 0, extraSlot: 0, freeze: 0, magnet: 0, reserve: 0 },
+      seenUnlocks: [],
+      sound: true
+    };
+
+    let save = loadSave();
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return structuredClone(DEFAULT_SAVE);
+        const p = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_SAVE),
+          ...p,
+          stock: { ...DEFAULT_SAVE.stock, ...(p.stock || {}) },
+          stars: p.stars || {},
+          seenUnlocks: p.seenUnlocks || []
+        };
+      } catch { return structuredClone(DEFAULT_SAVE); }
+    }
+    function persistSave() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
+    }
+    Sound.enabled = save.sound;
+
+    // =========================================================================
+    // 5. LEVEL CONFIG & GUARANTEED-SOLVABLE GENERATOR
+    // =========================================================================
+    function getLevelConfig(lvl) {
+      const isHard = lvl >= 5 && lvl % 5 === 0;
+      const tier = Math.floor((lvl - 1) / 5);
+      let typesCount, ordersCount, timeSec, beltSpeed, activeOrders, lockedGrills, mysteryRatio, vipCount;
+
+      if (lvl === 1) {
+        typesCount = 4; ordersCount = 10; timeSec = 150; beltSpeed = 34; activeOrders = 3;
+        lockedGrills = 0; mysteryRatio = 0; vipCount = 0;
+      } else if (lvl === 2) {
+        typesCount = 5; ordersCount = 10; timeSec = 150; beltSpeed = 38; activeOrders = 3;
+        lockedGrills = 0; mysteryRatio = 0; vipCount = 0;
+      } else if (lvl === 3) {
+        typesCount = 6; ordersCount = 12; timeSec = 150; beltSpeed = 42; activeOrders = 3;
+        lockedGrills = 0; mysteryRatio = 0; vipCount = 0;
+      } else if (lvl === 4) {
+        typesCount = 6; ordersCount = 13; timeSec = 145; beltSpeed = 45; activeOrders = 4;
+        lockedGrills = 0; mysteryRatio = 0; vipCount = 0;
+      } else {
+        typesCount = Math.min(12, 6 + Math.floor(lvl / 3) + (isHard ? 1 : 0));
+        ordersCount = Math.min(26, 12 + Math.floor(lvl * 0.55) + (isHard ? 3 : 0));
+        timeSec = Math.max(115, 165 - tier * 5 - (isHard ? 15 : 0) + Math.floor(ordersCount * 2.2));
+        beltSpeed = Math.min(78, 42 + tier * 4 + (isHard ? 10 : 0));
+        activeOrders = 4;
+        lockedGrills = lvl >= 10 ? (isHard && lvl >= 15 ? 2 : 1) : 0;
+        mysteryRatio = lvl >= 6 ? Math.min(0.45, 0.16 + (lvl - 6) * 0.02 + (isHard ? 0.1 : 0)) : 0;
+        vipCount = lvl >= 14 ? (isHard ? 3 : 2) : (lvl >= 7 ? 1 : 0);
+      }
+
+      return { level: lvl, isHard, typesCount, ordersCount, timeSec, beltSpeed, activeOrders, lockedGrills, mysteryRatio, vipCount };
+    }
+
+    let state = null;
+    let rafId = null;
+    let lastFrame = 0;
+    let uidCounter = 1;
+
+    function shuffleArr(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startLevel(lvl) {
+      const cfg = getLevelConfig(lvl);
+      const chosenTypes = shuffleArr(SKEWER_TYPES.map(s => s.id)).slice(0, cfg.typesCount);
+
+      const orderTypes = [];
+      for (let i = 0; i < cfg.ordersCount; i++) orderTypes.push(chosenTypes[i % chosenTypes.length]);
+      const shuffledOrders = shuffleArr(orderTypes);
+
+      const vipIndices = new Set();
+      if (cfg.vipCount > 0) {
+        const cands = [];
+        for (let i = 1; i < shuffledOrders.length - 1; i++) cands.push(i);
+        shuffleArr(cands).slice(0, cfg.vipCount).forEach(idx => vipIndices.add(idx));
+      }
+
+      const orderQueue = shuffledOrders.map((type, idx) => ({
+        id: 'ord_' + (uidCounter++),
+        type,
+        filled: 0,
+        vip: vipIndices.has(idx),
+        vipTime: vipIndices.has(idx) ? 28 : 0,
+        vipMax: 28
+      }));
+
+      // Create grills (3x2 = 6 grills)
+      const grills = Array.from({ length: 6 }, (_, idx) => ({
+        index: idx,
+        locked: false,
+        unlockAtOrders: 0,
+        layers: []
+      }));
+
+      if (cfg.lockedGrills >= 1) {
+        grills[5].locked = true;
+        grills[5].unlockAtOrders = Math.max(3, Math.floor(cfg.ordersCount * 0.25));
+      }
+      if (cfg.lockedGrills >= 2) {
+        grills[4].locked = true;
+        grills[4].unlockAtOrders = Math.max(5, Math.floor(cfg.ordersCount * 0.42));
+      }
+
+      // Guaranteed solvability for locked grills:
+      // Reserve skewers from the LAST orders to place inside locked grills!
+      const lockedIndices = grills.filter(g => g.locked).map(g => g.index);
+      const unlockedIndices = grills.filter(g => !g.locked).map(g => g.index);
+
+      const lockedReserveOrders = lockedIndices.length * 2; // 2 layers = 6 skewers per locked grill
+      const safeOrderCount = Math.max(1, orderQueue.length - lockedReserveOrders);
+
+      const earlySkewers = [];
+      const lateSkewers = [];
+      orderQueue.forEach((o, idx) => {
+        for (let k = 0; k < 3; k++) {
+          const sk = { id: 'sk_' + (uidCounter++), type: o.type, mystery: false };
+          if (idx < safeOrderCount) earlySkewers.push(sk);
+          else lateSkewers.push(sk);
+        }
+      });
+
+      // Fill locked grills strictly with lateSkewers (so early orders are 100% reachable!)
+      const lateShuffled = shuffleArr(lateSkewers);
+      let latePtr = 0;
+      lockedIndices.forEach(gi => {
+        for (let l = 0; l < 2 && latePtr < lateShuffled.length; l++) {
+          const layer = [null, null, null];
+          for (let s = 0; s < 3 && latePtr < lateShuffled.length; s++) {
+            const sk = lateShuffled[latePtr++];
+            if (l > 0 && Math.random() < cfg.mysteryRatio) sk.mystery = true;
+            layer[s] = sk;
+          }
+          grills[gi].layers.push(layer);
+        }
+      });
+
+      // Remaining pool goes to unlocked grills + conveyor belt (varied mix on belt!)
+      const remainingPool = shuffleArr([...earlySkewers, ...lateShuffled.slice(latePtr)]);
+      const beltCount = Math.max(6, Math.min(Math.floor(remainingPool.length * 0.26), 24));
+      const beltPool = remainingPool.slice(0, beltCount);
+      const grillRaw = remainingPool.slice(beltCount);
+
+      const earlyTypes = new Set(orderQueue.slice(0, cfg.activeOrders).map(o => o.type));
+      const topBias = [];
+      const restBias = [];
+      grillRaw.forEach(sk => {
+        if (earlyTypes.has(sk.type) && topBias.length < unlockedIndices.length * 3) topBias.push(sk);
+        else restBias.push(sk);
+      });
+      const grillPool = [...shuffleArr(topBias), ...shuffleArr(restBias)];
+
+      // Place top layer on unlocked grills first
+      let cursor = 0;
+      unlockedIndices.forEach(gi => {
+        const layer = [null, null, null];
+        for (let s = 0; s < 3 && cursor < grillPool.length; s++) {
+          layer[s] = grillPool[cursor++];
+        }
+        grills[gi].layers.push(layer);
+      });
+
+      // Place deeper layers round-robin across unlocked grills
+      let gPtr = 0;
+      while (cursor < grillPool.length) {
+        const gi = unlockedIndices[gPtr % unlockedIndices.length];
+        const g = grills[gi];
+        let lastLayer = g.layers[g.layers.length - 1];
+        if (!lastLayer || lastLayer.every(x => x !== null)) {
+          lastLayer = [null, null, null];
+          g.layers.push(lastLayer);
+        }
+        const emptySlot = lastLayer.findIndex(x => x === null);
+        const sk = grillPool[cursor++];
+        if (g.layers.length > 1 && Math.random() < cfg.mysteryRatio) sk.mystery = true;
+        lastLayer[emptySlot] = sk;
+        gPtr++;
+      }
+
+      const activeOrders = orderQueue.splice(0, cfg.activeOrders);
+
+      const beltW = document.getElementById('beltZone').clientWidth || 440;
+      const spacing = 70;
+      const beltVisible = [];
+      const beltQueue = beltPool.slice();
+      const initialOnBelt = Math.min(beltQueue.length, Math.ceil(beltW / spacing));
+      for (let i = 0; i < initialOnBelt; i++) {
+        beltVisible.push({ ...beltQueue.shift(), x: 24 + i * spacing });
+      }
+
+      state = {
+        cfg,
+        status: 'playing',
+        timeLeft: cfg.timeSec,
+        freezeLeft: 0,
+        ordersServed: 0,
+        totalOrders: cfg.ordersCount,
+        vipCompleted: 0,
+        activeOrders,
+        orderQueue,
+        holdingCap: 5,
+        holding: [],
+        reserve: [],
+        grills,
+        beltVisible,
+        beltQueue,
+        beltOffset: 0,
+        freeUndosLeft: 3,
+        boosterUses: { shuffle: 0, extraSlot: 0, freeze: 0, magnet: 0, reserve: 0 },
+        revivedUsed: false,
+        history: [],
+        lastWarnSec: -1
+      };
+
+      hideModal();
+      renderAll();
+      checkNewBoosterUnlock(lvl);
+      startLoop();
+    }
+
+    function checkNewBoosterUnlock(lvl) {
+      const newly = BOOSTERS.find(b => b.unlock === lvl && !save.seenUnlocks.includes(b.id));
+      if (!newly) return;
+      save.seenUnlocks.push(newly.id);
+      save.stock[newly.id] = Math.min(5, (save.stock[newly.id] || 0) + 1);
+      persistSave();
+      state.status = 'paused';
+      Sound.unlock();
+      showModal(`
+        <div style="width:64px;height:64px;margin:0 auto 6px;">${BOOSTER_ICONS[newly.id]}</div>
+        <h2 class="modal-title">解锁新道具：${newly.name}！</h2>
+        <p class="modal-sub">${newly.desc}</p>
+        <div class="reward-box">🎁 免费赠送 1 个「${newly.name}」给你试用！</div>
+        <div class="btn-stack">
+          <button class="game-btn green" onclick="resumeGame()">太棒了，开始烤串！</button>
+        </div>
+      `);
+      renderBoosters();
+    }
+
+    // =========================================================================
+    // 6. UNDO, TAP, MATCH, AND BOOSTERS
+    // =========================================================================
+    function pushHistory() {
+      state.history.push({
+        ordersServed: state.ordersServed,
+        vipCompleted: state.vipCompleted,
+        activeOrders: structuredClone(state.activeOrders),
+        orderQueue: structuredClone(state.orderQueue),
+        holding: structuredClone(state.holding),
+        reserve: structuredClone(state.reserve),
+        grills: structuredClone(state.grills),
+        beltVisible: structuredClone(state.beltVisible),
+        beltQueue: structuredClone(state.beltQueue)
+      });
+      if (state.history.length > 20) state.history.shift();
+    }
+
+    function doUndo() {
+      if (!state || state.status !== 'playing') return;
+      if (state.history.length === 0) {
+        spawnToast('还没有可撤销的操作', 'warn');
+        return;
+      }
+      if (state.freeUndosLeft > 0) {
+        state.freeUndosLeft--;
+      } else {
+        if (save.diamonds < 10) {
+          spawnToast('钻石不足（需要 10 💎）', 'warn');
+          return;
+        }
+        save.diamonds -= 10;
+        persistSave();
+      }
+      Object.assign(state, state.history.pop());
+      Sound.flip();
+      spawnToast('已撤销上一步', 'good');
+      renderAll();
+    }
+
+    function pickSkewer(skewer, sourceEl, removeFromSource) {
+      if (!state || state.status !== 'playing') return;
+      const targetOrder = findMatchingOrder(skewer.type);
+      if (!targetOrder && state.holding.length >= state.holdingCap) {
+        Sound.fail();
+        return;
+      }
+
+      pushHistory();
+      removeFromSource();
+      const fromRect = sourceEl ? sourceEl.getBoundingClientRect() : null;
+
+      if (targetOrder) {
+        Sound.tap();
+        targetOrder.filled++;
+        flySkewerAnim(skewer.type, fromRect, `[data-order-id="${targetOrder.id}"]`);
+        checkOrderCompletion(targetOrder);
+      } else {
+        Sound.slot();
+        let sameIdx = -1;
+        for (let i = state.holding.length - 1; i >= 0; i--) {
+          if (state.holding[i].type === skewer.type) { sameIdx = i; break; }
+        }
+        if (sameIdx >= 0) state.holding.splice(sameIdx + 1, 0, { id: skewer.id, type: skewer.type });
+        else state.holding.push({ id: skewer.id, type: skewer.type });
+        flySkewerAnim(skewer.type, fromRect, '#platesRow');
+        checkHoldingMatch3();
+      }
+
+      checkGrillLayerPop();
+      checkLockedGrills();
+      renderAll();
+      checkWinOrFail();
+    }
+
+    function findMatchingOrder(type) {
+      const matches = state.activeOrders.filter(o => o.type === type && o.filled < 3);
+      if (matches.length === 0) return null;
+      matches.sort((a, b) => (b.vip ? 1 : 0) - (a.vip ? 1 : 0) || b.filled - a.filled);
+      return matches[0];
+    }
+
+    function checkOrderCompletion(order) {
+      if (order.filled < 3) return;
+      Sound.match();
+      state.ordersServed++;
+      if (order.vip && order.vipTime > 0) {
+        state.vipCompleted++;
+        save.diamonds += 5;
+        persistSave();
+        spawnToast('VIP 出餐！+5 💎', 'diamond');
+      } else {
+        spawnToast(`${SKEWER_MAP[order.type].name} 出餐！🔥`, 'good');
+      }
+
+      const idx = state.activeOrders.findIndex(o => o.id === order.id);
+      if (idx >= 0) {
+        if (state.orderQueue.length > 0) {
+          const nextOrd = state.orderQueue.shift();
+          state.activeOrders[idx] = nextOrd;
+          autoFillOrderFromTrays(nextOrd);
+        } else {
+          state.activeOrders.splice(idx, 1);
+        }
+      }
+    }
+
+    function autoFillOrderFromTrays(order) {
+      for (const list of [state.holding, state.reserve]) {
+        while (order.filled < 3) {
+          const i = list.findIndex(x => x.type === order.type);
+          if (i < 0) break;
+          list.splice(i, 1);
+          order.filled++;
+        }
+      }
+      if (order.filled >= 3) checkOrderCompletion(order);
+    }
+
+    function checkHoldingMatch3() {
+      const counts = {};
+      state.holding.forEach(x => { counts[x.type] = (counts[x.type] || 0) + 1; });
+      for (const [type, cnt] of Object.entries(counts)) {
+        if (cnt >= 3) {
+          let removed = 0;
+          state.holding = state.holding.filter(x => {
+            if (x.type === type && removed < 3) { removed++; return false; }
+            return true;
+          });
+          const qIdx = state.orderQueue.findIndex(o => o.type === type);
+          if (qIdx >= 0) state.orderQueue.splice(qIdx, 1);
+          else {
+            const aIdx = state.activeOrders.findIndex(o => o.type === type);
+            if (aIdx >= 0) {
+              if (state.orderQueue.length > 0) state.activeOrders[aIdx] = state.orderQueue.shift();
+              else state.activeOrders.splice(aIdx, 1);
+            }
+          }
+          state.ordersServed++;
+          Sound.match();
+          spawnToast(`三连消！${SKEWER_MAP[type].name} ✨`, 'good');
+          state.activeOrders.slice().forEach(o => autoFillOrderFromTrays(o));
+          break;
+        }
+      }
+    }
+
+    function checkGrillLayerPop() {
+      state.grills.forEach(g => {
+        if (g.locked) return;
+        while (g.layers.length > 0 && g.layers[0].every(x => x === null)) {
+          g.layers.shift();
+          Sound.flip();
+          if (g.layers[0]) {
+            g.layers[0].forEach(sk => {
+              if (sk) { sk.mystery = false; sk._justPopped = true; }
+            });
+          }
+        }
+      });
+    }
+
+    function checkLockedGrills() {
+      state.grills.forEach(g => {
+        if (g.locked && state.ordersServed >= g.unlockAtOrders) {
+          g.locked = false;
+          Sound.unlock();
+          spawnToast('烤盘已解锁！🔓', 'good');
+          if (g.layers[0]) g.layers[0].forEach(sk => { if (sk) sk.mystery = false; });
+        }
+      });
+    }
+
+    function checkWinOrFail() {
+      if (state.status !== 'playing') return;
+      if (state.ordersServed >= state.totalOrders) { onWin(); return; }
+      if (state.holding.length >= state.holdingCap) {
+        const hasMatch = state.activeOrders.some(o => state.holding.some(h => h.type === o.type));
+        if (!hasMatch) onFail('tray');
+      }
+    }
+
+    function useBooster(id) {
+      if (!state || state.status !== 'playing') return;
+      const b = BOOSTERS.find(x => x.id === id);
+      if (!b) return;
+      if (save.unlockedLevel < b.unlock) { spawnToast(`第 ${b.unlock} 关解锁「${b.name}」`, 'warn'); return; }
+      if (state.boosterUses[id] >= 2) { spawnToast(`本关「${b.name}」最多用 2 次`, 'warn'); return; }
+      if (id === 'extraSlot' && state.holdingCap >= 7) { spawnToast('已达最大圆盘数 (7 个)', 'warn'); return; }
+      if (id === 'reserve' && state.holding.length === 0) { spawnToast('暂存圆盘是空的，不用打包', 'warn'); return; }
+      if (id === 'reserve' && state.reserve.length >= 3) { spawnToast('打包盒已满，请先取用', 'warn'); return; }
+      if (id === 'magnet' && state.activeOrders.length === 0) return;
+
+      const owned = save.stock[id] || 0;
+      if (owned > 0) save.stock[id] = owned - 1;
+      else {
+        if (save.diamonds < b.cost) { spawnToast(`钻石不足（需要 ${b.cost} 💎）`, 'warn'); return; }
+        save.diamonds -= b.cost;
+      }
+      persistSave();
+      state.boosterUses[id]++;
+      Sound.booster();
+
+      if (id === 'shuffle') {
+        const slots = [], items = [];
+        state.grills.forEach(g => {
+          if (g.locked) return;
+          g.layers.forEach((layer, li) => layer.forEach((sk, si) => {
+            if (sk) { slots.push({ g, li, si }); items.push(sk); }
+          }));
+        });
+        const shuffled = shuffleArr(items);
+        slots.forEach((ref, i) => {
+          const sk = shuffled[i];
+          sk.mystery = ref.li > 0 ? sk.mystery : false;
+          sk._justPopped = ref.li === 0;
+          ref.g.layers[ref.li][ref.si] = sk;
+        });
+        spawnToast('烤盘已全部洗牌！', 'good');
+      } else if (id === 'extraSlot') {
+        state.holdingCap = Math.min(7, state.holdingCap + 1);
+        spawnToast(`暂存圆盘 +1（当前 ${state.holdingCap} 个）`, 'good');
+      } else if (id === 'freeze') {
+        state.freezeLeft = 15;
+        spawnToast('时间与输送带冻结 15 秒！❄️', 'diamond');
+      } else if (id === 'magnet') {
+        const target = state.activeOrders.find(o => o.vip) || state.activeOrders[0];
+        const pulled = pullMatchingSkewersAnywhere(target.type, 3 - target.filled);
+        target.filled += pulled;
+        checkOrderCompletion(target);
+        checkGrillLayerPop();
+        checkLockedGrills();
+        spawnToast(`磁铁出餐：${SKEWER_MAP[target.type].name}！`, 'good');
+      } else if (id === 'reserve') {
+        const moveCount = Math.min(3 - state.reserve.length, state.holding.length);
+        for (let i = 0; i < moveCount; i++) state.reserve.push(state.holding.pop());
+        spawnToast(`已收进打包盒 ${moveCount} 串！`, 'good');
+      }
+
+      renderAll();
+      checkWinOrFail();
+    }
+
+    function pullMatchingSkewersAnywhere(type, need) {
+      let got = 0;
+      for (let i = state.holding.length - 1; i >= 0 && got < need; i--) {
+        if (state.holding[i].type === type) { state.holding.splice(i, 1); got++; }
+      }
+      for (let i = state.reserve.length - 1; i >= 0 && got < need; i--) {
+        if (state.reserve[i].type === type) { state.reserve.splice(i, 1); got++; }
+      }
+      for (const g of state.grills) {
+        if (g.locked) continue;
+        for (const layer of g.layers) {
+          for (let s = 0; s < layer.length && got < need; s++) {
+            if (layer[s] && layer[s].type === type) { layer[s] = null; got++; }
+          }
+        }
+      }
+      for (let i = state.beltVisible.length - 1; i >= 0 && got < need; i--) {
+        if (state.beltVisible[i].type === type) { state.beltVisible.splice(i, 1); got++; }
+      }
+      for (let i = state.beltQueue.length - 1; i >= 0 && got < need; i--) {
+        if (state.beltQueue[i].type === type) { state.beltQueue.splice(i, 1); got++; }
+      }
+      for (const g of state.grills) {
+        if (!g.locked) continue;
+        for (const layer of g.layers) {
+          for (let s = 0; s < layer.length && got < need; s++) {
+            if (layer[s] && layer[s].type === type) { layer[s] = null; got++; }
+          }
+        }
+      }
+      return got;
+    }
+
+    // =========================================================================
+    // 7. WIN / FAIL / REVIVE / LEVEL SELECT
+    // =========================================================================
+    function onWin() {
+      state.status = 'won';
+      Sound.win();
+      const ratio = state.timeLeft / state.cfg.timeSec;
+      const used = Object.values(state.boosterUses).reduce((a, b) => a + b, 0);
+      let stars = 1;
+      if (ratio >= 0.35 && used <= 2) stars = 3;
+      else if (ratio >= 0.15) stars = 2;
+
+      const reward = stars === 3 ? 20 : (stars === 2 ? 15 : 10);
+      save.diamonds += reward;
+      save.stars[state.cfg.level] = Math.max(save.stars[state.cfg.level] || 0, stars);
+      if (state.cfg.level >= save.unlockedLevel) save.unlockedLevel = state.cfg.level + 1;
+      persistSave();
+      renderHUD();
+
+      showModal(`
+        <h2 class="modal-title">🎉 第 ${state.cfg.level} 关 营业大吉！</h2>
+        <div class="stars-row">${'⭐'.repeat(stars) + '☆'.repeat(3 - stars)}</div>
+        <p class="modal-sub">全部 ${state.totalOrders} 盘烤串出餐完毕 · 剩余 ${formatTime(state.timeLeft)}</p>
+        <div class="reward-box">过关奖励：+${reward} 💎${state.vipCompleted > 0 ? `（含 VIP +${state.vipCompleted * 5} 💎）` : ''}</div>
+        <div class="btn-stack">
+          <button class="game-btn green" onclick="startLevel(${state.cfg.level + 1})">下一关（第 ${state.cfg.level + 1} 关）→</button>
+          <button class="game-btn cream" onclick="startLevel(${state.cfg.level})">重玩本关刷 3 星</button>
+        </div>
+      `);
+    }
+
+    function onFail(reason) {
+      state.status = 'lost';
+      Sound.fail();
+      const canRevive = !state.revivedUsed && save.diamonds >= 25;
+      const title = reason === 'time' ? '⏰ 打烊啦，时间到！' : '🍽️ 暂存圆盘塞满啦！';
+      const desc = reason === 'time'
+        ? `还差 ${state.totalOrders - state.ordersServed} 盘完工，花钻石加 45 秒冲一把？`
+        : '可以花钻石把 3 串收进打包盒继续，或免费重开！';
+      const lbl = reason === 'time' ? '💎 25 续命（+45 秒继续）' : '💎 25 续命（打包 3 串腾位）';
+
+      showModal(`
+        <h2 class="modal-title">${title}</h2>
+        <p class="modal-sub">${desc}</p>
+        <div class="btn-stack">
+          ${!state.revivedUsed ? `<button class="game-btn blue" ${canRevive ? '' : 'disabled'} onclick="reviveGame('${reason}')">${canRevive ? lbl : `钻石不足（需 25 💎，现有 ${save.diamonds} 💎）`}</button>` : ''}
+          <button class="game-btn" onclick="startLevel(${state.cfg.level})">免费重来（无体力限制）</button>
+          <button class="game-btn cream" onclick="openLevelSelect()">返回选关</button>
+        </div>
+      `);
+    }
+
+    function reviveGame(reason) {
+      if (!state || state.revivedUsed || save.diamonds < 25) return;
+      save.diamonds -= 25;
+      persistSave();
+      state.revivedUsed = true;
+      state.status = 'playing';
+      if (reason === 'time') {
+        state.timeLeft = 45;
+        spawnToast('续命成功！+45 秒 🔥', 'diamond');
+      } else {
+        const moveCount = Math.min(3, state.holding.length);
+        for (let i = 0; i < moveCount; i++) {
+          if (state.reserve.length < 3) state.reserve.push(state.holding.pop());
+        }
+        spawnToast('续命成功！已收进打包盒', 'diamond');
+      }
+      Sound.booster();
+      hideModal();
+      renderAll();
+    }
+
+    function resumeGame() { if (state) state.status = 'playing'; hideModal(); }
+
+    function openLevelSelect() {
+      if (state && state.status === 'playing') state.status = 'paused';
+      const maxShow = Math.max(30, save.unlockedLevel + 5);
+      let cells = '';
+      for (let i = 1; i <= maxShow; i++) {
+        const unlocked = i <= save.unlockedLevel;
+        const st = save.stars[i] || 0;
+        const isHard = i >= 5 && i % 5 === 0;
+        const isCur = state && state.cfg.level === i;
+        cells += `
+          <button class="lvl-cell ${isHard ? 'hard-lvl' : ''} ${isCur ? 'current' : ''} ${unlocked ? '' : 'locked-lvl'}"
+            ${unlocked ? `onclick="startLevel(${i})"` : 'disabled'}>
+            <div>${unlocked ? i : '🔒'}</div>
+            <div class="lvl-stars">${unlocked ? (st ? '⭐'.repeat(st) : (isHard ? '🔥高难' : '·')) : ''}</div>
+          </button>
+        `;
+      }
+      showModal(`
+        <h2 class="modal-title">🍢 选择关卡</h2>
+        <p class="modal-sub">已解锁至第 ${save.unlockedLevel} 关 · 钻石：${save.diamonds} 💎</p>
+        <div class="level-grid">${cells}</div>
+        <div class="btn-row">
+          <button class="game-btn cream" onclick="resumeGame()">继续游戏</button>
+          <button class="game-btn" onclick="startLevel(${state ? state.cfg.level : 1})">重开本关</button>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 8. GAME LOOP
+    // =========================================================================
+    function startLoop() {
+      if (rafId) cancelAnimationFrame(rafId);
+      lastFrame = performance.now();
+      const tick = (now) => {
+        const dt = Math.min(0.08, (now - lastFrame) / 1000);
+        lastFrame = now;
+        if (state && state.status === 'playing') updateTick(dt);
+        rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function updateTick(dt) {
+      if (state.freezeLeft > 0) {
+        state.freezeLeft = Math.max(0, state.freezeLeft - dt);
+        document.getElementById('freezeBanner').textContent = `❄️ 已冻结 ${Math.ceil(state.freezeLeft)}s`;
+        if (state.freezeLeft === 0) {
+          document.getElementById('beltZone').classList.remove('frozen');
+          document.getElementById('hudTimer').classList.remove('frozen');
+        }
+      } else {
+        state.timeLeft = Math.max(0, state.timeLeft - dt);
+        if (state.timeLeft <= 10 && state.timeLeft > 0) {
+          const sec = Math.ceil(state.timeLeft);
+          if (sec !== state.lastWarnSec) { state.lastWarnSec = sec; Sound.warn(); }
+        }
+        if (state.timeLeft <= 0) { renderHUD(); onFail('time'); return; }
+
+        let vipExpired = false;
+        state.activeOrders.forEach(o => {
+          if (o.vip && o.vipTime > 0) {
+            o.vipTime = Math.max(0, o.vipTime - dt);
+            if (o.vipTime === 0) { o.vip = false; vipExpired = true; }
+          }
+        });
+        if (vipExpired) renderOrders();
+        else {
+          state.activeOrders.forEach(o => {
+            if (!o.vip) return;
+            const bar = document.querySelector(`[data-order-id="${o.id}"] .vip-bar-fill`);
+            if (bar) bar.style.width = `${Math.max(0, (o.vipTime / o.vipMax) * 100)}%`;
+          });
+        }
+
+        updateConveyor(dt);
+      }
+      updateTimerTextOnly();
+    }
+
+    function updateConveyor(dt) {
+      const beltZone = document.getElementById('beltZone');
+      const beltW = beltZone.clientWidth || 440;
+      const speed = state.cfg.beltSpeed;
+      state.beltOffset = (state.beltOffset - speed * dt) % 44;
+      document.getElementById('beltTrack').style.backgroundPosition = `${state.beltOffset}px center`;
+
+      const spacing = 70;
+      let changed = false;
+      for (let i = state.beltVisible.length - 1; i >= 0; i--) {
+        const it = state.beltVisible[i];
+        it.x -= speed * dt;
+        if (it.x < -54) {
+          state.beltVisible.splice(i, 1);
+          state.beltQueue.push({ id: it.id, type: it.type, mystery: false });
+          changed = true;
+        }
+      }
+      if (state.beltQueue.length > 0) {
+        const rightmost = state.beltVisible.reduce((m, it) => Math.max(m, it.x), -999);
+        if (rightmost <= beltW - spacing) {
+          state.beltVisible.push({ ...state.beltQueue.shift(), x: beltW + 6 });
+          changed = true;
+        }
+      }
+      if (changed) renderBelt();
+      else {
+        const layer = document.getElementById('beltItemsLayer');
+        state.beltVisible.forEach(it => {
+          const el = layer.querySelector(`[data-belt-id="${it.id}"]`);
+          if (el) el.style.transform = `translate3d(${it.x}px, 0, 0)`;
+        });
+      }
+    }
+
+    // =========================================================================
+    // 9. RENDERERS
+    // =========================================================================
+    function formatTime(sec) {
+      const s = Math.ceil(sec);
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function updateTimerTextOnly() {
+      const el = document.getElementById('hudTimer');
+      el.textContent = formatTime(state.timeLeft);
+      el.classList.toggle('warn', state.timeLeft <= 30 && state.freezeLeft <= 0);
+      el.classList.toggle('frozen', state.freezeLeft > 0);
+    }
+
+    function renderAll() {
+      renderHUD();
+      renderOrders();
+      renderTrays();
+      renderGrills();
+      renderBelt();
+      renderBoosters();
+    }
+
+    function renderHUD() {
+      const btnLvl = document.getElementById('btnLevels');
+      btnLvl.textContent = state.cfg.isHard ? `🔥 第 ${state.cfg.level} 关` : `第 ${state.cfg.level} 关`;
+      btnLvl.classList.toggle('hard', state.cfg.isHard);
+      document.getElementById('hudOrders').textContent = `出餐 ${state.ordersServed}/${state.totalOrders}`;
+      document.getElementById('hudDiamonds').textContent = `💎 ${save.diamonds}`;
+      document.getElementById('btnSound').textContent = Sound.enabled ? '🔊' : '🔇';
+      updateTimerTextOnly();
+    }
+
+    function renderOrders() {
+      const shelf = document.getElementById('orderShelf');
+      shelf.innerHTML = state.activeOrders.map(o => {
+        const meta = SKEWER_MAP[o.type];
+        const slots = [0, 1, 2].map(i => `
+          <div class="order-slot ${i < o.filled ? 'filled' : 'ghost'}">${meta.svg}</div>
+        `).join('');
+        return `
+          <div class="order-tray ${o.vip ? 'vip' : ''}" data-order-id="${o.id}" title="${meta.name}">
+            ${o.vip ? `<span class="vip-tag">VIP +5💎</span>` : ''}
+            <div class="order-tray-inner">${slots}</div>
+            ${o.vip ? `<div class="vip-bar"><div class="vip-bar-fill" style="width:${(o.vipTime/o.vipMax)*100}%"></div></div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTrays() {
+      const row = document.getElementById('platesRow');
+      row.classList.toggle('danger', state.holding.length >= state.holdingCap - 1);
+      let html = '';
+      for (let i = 0; i < state.holdingCap; i++) {
+        const item = state.holding[i];
+        html += `<div class="plate-slot ${i >= 5 ? 'extra' : ''}">${item ? SKEWER_MAP[item.type].svg : ''}</div>`;
+      }
+      row.innerHTML = html;
+
+      const res = document.getElementById('reserveBox');
+      res.classList.toggle('active', state.reserve.length > 0);
+      res.innerHTML = `<span class="reserve-tag">打包盒</span>` + state.reserve.map((item, idx) => `
+        <div class="reserve-slot" data-res-idx="${idx}" title="点击取用">${SKEWER_MAP[item.type].svg}</div>
+      `).join('');
+      res.querySelectorAll('.reserve-slot').forEach(el => {
+        el.onclick = () => {
+          const idx = Number(el.dataset.resIdx);
+          const item = state.reserve[idx];
+          if (!item) return;
+          pickSkewer(item, el, () => state.reserve.splice(idx, 1));
+        };
+      });
+    }
+
+    function renderGrills() {
+      const grid = document.getElementById('grillGrid');
+      grid.innerHTML = '';
+
+      state.grills.forEach(g => {
+        const unit = document.createElement('div');
+        unit.className = 'grill-unit';
+
+        const pan = document.createElement('div');
+        pan.className = 'grill-pan';
+
+        const well = document.createElement('div');
+        well.className = 'grill-well';
+        const topLayer = g.layers[0] || [null, null, null];
+        topLayer.forEach((sk, si) => {
+          const slot = document.createElement('div');
+          slot.className = 'grill-slot';
+          if (sk) {
+            const el = document.createElement('div');
+            el.className = 'skewer-item' + (sk._justPopped ? ' pop-in' : '');
+            sk._justPopped = false;
+            el.innerHTML = sk.mystery ? MYSTERY_SVG : SKEWER_MAP[sk.type].svg;
+            el.onclick = () => {
+              if (g.locked) return;
+              pickSkewer(sk, el, () => { g.layers[0][si] = null; });
+            };
+            slot.appendChild(el);
+          }
+          well.appendChild(slot);
+        });
+        pan.appendChild(well);
+
+        if (g.locked) {
+          const remain = Math.max(0, g.unlockAtOrders - state.ordersServed);
+          const lock = document.createElement('div');
+          lock.className = 'grill-lock-overlay';
+          lock.innerHTML = `
+            <div style="width:28px;height:28px;">${BOOSTER_ICONS.lock}</div>
+            <div class="grill-lock-badge">再出 ${remain} 盘</div>
+          `;
+          pan.appendChild(lock);
+        }
+
+        unit.appendChild(pan);
+
+        // Underneath layer preview card (directly below each grill!)
+        const nextCard = document.createElement('div');
+        const remainLayers = Math.max(0, g.layers.length - 1);
+        nextCard.className = 'next-stack-card' + (remainLayers === 0 ? ' empty' : (remainLayers >= 2 ? ' deep' : ''));
+        if (remainLayers > 0) {
+          const nextLayer = g.layers[1];
+          nextLayer.forEach(sk => {
+            if (!sk) return;
+            const mini = document.createElement('div');
+            mini.className = 'next-mini';
+            mini.innerHTML = sk.mystery ? MYSTERY_SVG : SKEWER_MAP[sk.type].svg;
+            nextCard.appendChild(mini);
+          });
+          if (remainLayers > 1) {
+            const badge = document.createElement('span');
+            badge.className = 'stack-count-badge';
+            badge.textContent = `+${remainLayers}`;
+            nextCard.appendChild(badge);
+          }
+        }
+        unit.appendChild(nextCard);
+        grid.appendChild(unit);
+      });
+    }
+
+    function renderBelt() {
+      const beltZone = document.getElementById('beltZone');
+      beltZone.classList.toggle('frozen', state.freezeLeft > 0);
+      const total = state.beltVisible.length + state.beltQueue.length;
+      document.getElementById('beltBadge').textContent = `输送带 · 剩余 ${total}`;
+
+      const layer = document.getElementById('beltItemsLayer');
+      layer.innerHTML = '';
+      state.beltVisible.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'belt-skewer';
+        el.dataset.beltId = item.id;
+        el.style.transform = `translate3d(${item.x}px, 0, 0)`;
+        el.innerHTML = SKEWER_MAP[item.type].svg;
+        el.onclick = () => {
+          pickSkewer(item, el, () => {
+            const idx = state.beltVisible.findIndex(x => x.id === item.id);
+            if (idx >= 0) state.beltVisible.splice(idx, 1);
+          });
+        };
+        layer.appendChild(el);
+      });
+    }
+
+    function renderBoosters() {
+      const bar = document.getElementById('boosterBar');
+      const itemsHtml = BOOSTERS.map(b => {
+        const locked = save.unlockedLevel < b.unlock;
+        const usesLeft = 2 - (state.boosterUses[b.id] || 0);
+        const owned = save.stock[b.id] || 0;
+        const capped = !locked && usesLeft <= 0;
+
+        let badge = '';
+        if (locked) badge = `<span class="booster-badge lock">Lv${b.unlock}</span>`;
+        else if (owned > 0) badge = `<span class="booster-badge owned">${owned}</span>`;
+        else badge = `<span class="booster-badge diamond">${b.cost}💎</span>`;
+
+        return `
+          <div class="booster-wrap">
+            <button class="booster-circle ${locked ? 'locked' : ''} ${capped ? 'capped' : ''}"
+              onclick="useBooster('${b.id}')" title="${b.desc}">
+              ${!locked ? `<span class="booster-cap">${usesLeft}/2</span>` : ''}
+              ${locked ? BOOSTER_ICONS.lock : BOOSTER_ICONS[b.id]}
+              ${badge}
+            </button>
+            <span class="booster-label">${b.name}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Undo circular button right on the bottom bar (matching reference yellow arrow button!)
+      const undoBadge = state.freeUndosLeft > 0
+        ? `<span class="booster-badge">${state.freeUndosLeft}</span>`
+        : `<span class="booster-badge diamond">10💎</span>`;
+
+      bar.innerHTML = itemsHtml + `
+        <div class="booster-wrap">
+          <button class="booster-circle" onclick="doUndo()" title="撤销上一步（每关免费 3 次）">
+            ${BOOSTER_ICONS.undo}
+            ${undoBadge}
+          </button>
+          <span class="booster-label">撤销</span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. FX & MODALS
+    // =========================================================================
+    function flySkewerAnim(type, fromRect, targetSelector) {
+      if (!fromRect) return;
+      const appRect = document.getElementById('app').getBoundingClientRect();
+      const targetEl = document.querySelector(targetSelector);
+      if (!targetEl) return;
+      const toRect = targetEl.getBoundingClientRect();
+
+      const fly = document.createElement('div');
+      fly.className = 'fly-skewer';
+      fly.innerHTML = SKEWER_MAP[type].svg;
+      const sx = fromRect.left - appRect.left;
+      const sy = fromRect.top - appRect.top;
+      const ex = toRect.left + toRect.width / 2 - appRect.left - 22;
+      const ey = toRect.top + toRect.height / 2 - appRect.top - 34;
+
+      fly.style.transform = `translate3d(${sx}px, ${sy}px, 0) scale(1.08)`;
+      document.getElementById('fxLayer').appendChild(fly);
+      requestAnimationFrame(() => {
+        fly.style.transform = `translate3d(${ex}px, ${ey}px, 0) scale(0.65)`;
+        fly.style.opacity = '0.2';
+      });
+      setTimeout(() => fly.remove(), 260);
+    }
+
+    function spawnToast(text, kind = '') {
+      const fx = document.getElementById('fxLayer');
+      const el = document.createElement('div');
+      el.className = `float-text ${kind}`;
+      el.textContent = text;
+      el.style.left = '50%';
+      el.style.top = '42%';
+      fx.appendChild(el);
+      setTimeout(() => el.remove(), 860);
+    }
+
+    function showModal(html) {
+      document.getElementById('modalCard').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('show');
+    }
+    function hideModal() { document.getElementById('modalBackdrop').classList.remove('show'); }
+
+    document.getElementById('btnLevels').onclick = openLevelSelect;
+    document.getElementById('btnSound').onclick = () => {
+      Sound.enabled = !Sound.enabled;
+      save.sound = Sound.enabled;
+      persistSave();
+      renderHUD();
+    };
+
+    startLevel(save.unlockedLevel || 1);
+  </script>
+</body>
+</html>
