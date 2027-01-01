@@ -2294,6 +2294,18 @@
     };
 
     startLevel(save.unlockedLevel || 1);
+    // 打开页面先停在开始界面，点开始才计时（输送带也一起停）
+    if (state) state.status = 'paused';
+    showModal(`
+      <h2 class="modal-title">🍢 烧烤串串</h2>
+      <p class="modal-sub">三串相同凑一盘出餐 · 第 ${save.unlockedLevel || 1} 关<br>准备好了再点开始，倒计时不会偷跑</p>
+      <div class="btn-row">
+        <button class="game-btn green" onclick="resumeGame()">开始游戏</button>
+      </div>
+      <div class="btn-row">
+        <button class="game-btn cream" onclick="location.href='../'">← 返回游戏选择</button>
+      </div>
+    `);
   </script>
 </body>
 </html>
