@@ -1629,7 +1629,6 @@
         if (sameIdx >= 0) state.holding.splice(sameIdx + 1, 0, { id: skewer.id, type: skewer.type });
         else state.holding.push({ id: skewer.id, type: skewer.type });
         flySkewerAnim(skewer.type, fromRect, '#platesRow');
-        checkHoldingMatch3();
       }
 
       checkGrillLayerPop();
@@ -1680,34 +1679,6 @@
         }
       }
       if (order.filled >= 3) checkOrderCompletion(order);
-    }
-
-    function checkHoldingMatch3() {
-      const counts = {};
-      state.holding.forEach(x => { counts[x.type] = (counts[x.type] || 0) + 1; });
-      for (const [type, cnt] of Object.entries(counts)) {
-        if (cnt >= 3) {
-          let removed = 0;
-          state.holding = state.holding.filter(x => {
-            if (x.type === type && removed < 3) { removed++; return false; }
-            return true;
-          });
-          const qIdx = state.orderQueue.findIndex(o => o.type === type);
-          if (qIdx >= 0) state.orderQueue.splice(qIdx, 1);
-          else {
-            const aIdx = state.activeOrders.findIndex(o => o.type === type);
-            if (aIdx >= 0) {
-              if (state.orderQueue.length > 0) state.activeOrders[aIdx] = state.orderQueue.shift();
-              else state.activeOrders.splice(aIdx, 1);
-            }
-          }
-          state.ordersServed++;
-          Sound.match();
-          spawnToast(`三连消！${SKEWER_MAP[type].name} ✨`, 'good');
-          state.activeOrders.slice().forEach(o => autoFillOrderFromTrays(o));
-          break;
-        }
-      }
     }
 
     function checkGrillLayerPop() {
